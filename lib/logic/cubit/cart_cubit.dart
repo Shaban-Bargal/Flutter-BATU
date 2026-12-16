@@ -48,7 +48,7 @@ class CartCubit extends Cubit<CartState> {
   double get totalPrice {
     double total = 0.0;
     for (var item in _cartItems) {
-      double price = item.effectivePrice;
+      double price = item.displayPrice;
       int qty = item.quantity ?? 1;
       total += price * qty;
     }

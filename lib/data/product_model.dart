@@ -44,13 +44,14 @@ class ProductModel {
     quantity = 1;
   }
 
-  /// What the shopper actually pays: the offer price when the catalogue has
-  /// one, the list price otherwise. The web store shows the same two numbers,
-  /// with [price] struck through.
-  double get effectivePrice => offerPrice ?? price ?? 0;
-
-  bool get hasOffer =>
-      offerPrice != null && price != null && offerPrice! < price!;
+  /// The one price the app shows, everywhere. The catalogue's [price] is the
+  /// price; [offerPrice] is only a fallback for a product that carries no
+  /// price at all, so a card never renders blank.
+  double get displayPrice {
+    if (price != null && price! > 0) return price!;
+    if (offerPrice != null && offerPrice! > 0) return offerPrice!;
+    return 0;
+  }
 
   /// Basket lines are copies. Changing a quantity must never reach back into
   /// the catalogue instance held by the product list.

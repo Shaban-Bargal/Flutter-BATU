@@ -156,32 +156,14 @@ class ProductCard extends StatelessWidget {
                         Row(
                           children: <Widget>[
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(
-                                    money(product.effectivePrice),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: context.type.titleLarge?.copyWith(
-                                      fontSize: 15,
-                                      letterSpacing: -0.4,
-                                    ),
-                                  ),
-                                  if (product.hasOffer)
-                                    Text(
-                                      money(product.price),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: context.type.bodySmall?.copyWith(
-                                        fontSize: 11,
-                                        color: AppColors.textTertiary,
-                                        decoration:
-                                            TextDecoration.lineThrough,
-                                      ),
-                                    ),
-                                ],
+                              child: Text(
+                                money(product.displayPrice),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.type.titleLarge?.copyWith(
+                                  fontSize: 15,
+                                  letterSpacing: -0.4,
+                                ),
                               ),
                             ),
                             AddToCartButton(

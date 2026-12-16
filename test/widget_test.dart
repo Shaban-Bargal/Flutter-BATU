@@ -23,17 +23,24 @@ void main() {
     expect(product.image, 'https://example.com/apple.png');
     expect(product.price, 120);
     expect(product.offerPrice, 110);
-    expect(product.effectivePrice, 110);
-    expect(product.hasOffer, isTrue);
   });
 
-  test('a product without an offer keeps its list price', () {
-    final ProductModel product = ProductModel.fromJson(
-      <String, dynamic>{...payload}..remove('offerPrice'),
+  test('shows one price: the catalogue price', () {
+    final ProductModel product = ProductModel.fromJson(payload);
+
+    expect(product.displayPrice, 120);
+  });
+
+  test('falls back to offerPrice only when there is no price', () {
+    final ProductModel noPrice = ProductModel.fromJson(
+      <String, dynamic>{...payload, 'price': null},
+    );
+    final ProductModel zeroPrice = ProductModel.fromJson(
+      <String, dynamic>{...payload, 'price': 0},
     );
 
-    expect(product.effectivePrice, 120);
-    expect(product.hasOffer, isFalse);
+    expect(noPrice.displayPrice, 110);
+    expect(zeroPrice.displayPrice, 110);
   });
 
   test('copyWith gives the basket its own instance', () {

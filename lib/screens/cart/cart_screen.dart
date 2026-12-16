@@ -143,7 +143,7 @@ class CartItemWidget extends StatelessWidget {
   });
 
   double get _unitPrice {
-    final dynamic raw = product.effectivePrice;
+    final dynamic raw = product.displayPrice;
     if (raw == null) return 0.0;
     if (raw is num) return raw.toDouble();
     return double.tryParse(raw.toString().trim()) ?? 0.0;

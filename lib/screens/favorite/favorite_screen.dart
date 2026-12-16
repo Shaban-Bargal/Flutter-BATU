@@ -165,7 +165,7 @@ class _SavedTile extends StatelessWidget {
                     borderRadius: AppRadius.brPill,
                   ),
                   child: Text(
-                    money(item.effectivePrice),
+                    money(item.displayPrice),
                     style: const TextStyle(
                       color: AppColors.accentDeep,
                       fontWeight: FontWeight.w800,
