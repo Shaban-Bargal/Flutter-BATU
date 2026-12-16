@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart'; // حلت مشكلة Cubit و emit
-import 'package:flutter_project_team/model.dart';
+import '../../data/product_model.dart';
 
 part 'cart_state.dart';
 
@@ -10,15 +10,17 @@ class CartCubit extends Cubit<CartState> {
 
   List<ProductModel> get cartItems => _cartItems;
 
+  /// Adds a copy of the catalogue product, never the catalogue instance
+  /// itself: changing a quantity in the basket must not change the product in
+  /// the home grid, a category screen or the search results.
   void addToCart(ProductModel product) {
-    // البحث عن المنتج بالـ id
-    final index = _cartItems.indexWhere((item) => item.id == product.id);
+    final int index = _cartItems.indexWhere((item) => item.id == product.id);
 
     if (index >= 0) {
-      _cartItems[index].quantity = (_cartItems[index].quantity ?? 0) + 1;
+      final int quantity = (_cartItems[index].quantity ?? 1) + 1;
+      _cartItems[index] = _cartItems[index].copyWith(quantity: quantity);
     } else {
-      product.quantity = 1;
-      _cartItems.add(product);
+      _cartItems.add(product.copyWith(quantity: 1));
     }
 
     emit(CartUpdated(List.from(_cartItems), totalPrice));
@@ -34,7 +36,8 @@ class CartCubit extends Cubit<CartState> {
 
     if (index >= 0) {
       if ((_cartItems[index].quantity ?? 1) > 1) {
-        _cartItems[index].quantity = _cartItems[index].quantity! - 1;
+        _cartItems[index] = _cartItems[index]
+            .copyWith(quantity: (_cartItems[index].quantity ?? 1) - 1);
       } else {
         _cartItems.removeAt(index);
       }
@@ -45,7 +48,7 @@ class CartCubit extends Cubit<CartState> {
   double get totalPrice {
     double total = 0.0;
     for (var item in _cartItems) {
-      double price = double.tryParse(item.price.toString()) ?? 0.0;
+      double price = item.effectivePrice;
       int qty = item.quantity ?? 1;
       total += price * qty;
     }

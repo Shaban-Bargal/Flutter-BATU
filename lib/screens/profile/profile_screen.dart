@@ -1,4 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../logic/cubit/cart_cubit.dart';
+import '../../logic/cubit/favorite_cubit.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_spacing.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/app_bottom_nav.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -12,155 +20,190 @@ class ProfileScreen extends StatelessWidget {
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
-  static const Color primaryGreen = Color(0xFF15803D);
-  static const Color darkGreen = Color(0xFF064E3B);
-  static const Color accentGreen = Color(0xFF22C55E);
-  static const Color backgroundGreen = Color(0xFFE8F5E9);
-  static const Color surfaceSoft = Color(0xFFF8FAFC);
-
-  static Color _alpha(Color color, double opacity) {
-    return color.withOpacity(opacity.clamp(0.0, 1.0));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: surfaceSoft,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        backgroundColor: surfaceSoft,
         automaticallyImplyLeading: false,
-        titleSpacing: 20,
-        title: const Text(
-          "Profile",
-          style: TextStyle(
-            color: Color(0xFF0F172A),
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-          ),
+        titleSpacing: AppSpacing.lg,
+        title: Text(
+          'Profile',
+          style: context.type.headlineLarge?.copyWith(letterSpacing: -0.5),
         ),
       ),
       body: SafeArea(
+        top: false,
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.xs,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildProfileHeader(),
-              const SizedBox(height: 22),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4),
+            children: <Widget>[
+              _buildProfileHeader(context),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                'Account & shopping',
+                style: context.type.titleLarge?.copyWith(fontSize: 15),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _buildMenuCard(context),
+              const SizedBox(height: AppSpacing.xl),
+              _buildSignOutButton(context),
+              const SizedBox(height: AppSpacing.md),
+              Center(
                 child: Text(
-                  "Account & Shopping",
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F172A),
+                  'FreshCart · v1.0.0',
+                  style: context.type.bodySmall?.copyWith(
+                    color: AppColors.textTertiary,
+                    fontSize: 11.5,
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
-              _buildMenuCard(context),
-              const SizedBox(height: 24),
-              _buildSignOutButton(context),
             ],
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNav(context),
+      bottomNavigationBar: AppBottomNav(
+        currentIndex: 3,
+        onTap: (int index) {
+          if (index == 0) {
+            Navigator.pushNamed(context, '/allProducts');
+          }
+          if (index == 1) Navigator.pushNamed(context, '/favorite');
+          if (index == 2) Navigator.pushNamed(context, '/cart');
+          if (index == 3) return;
+        },
+      ),
     );
   }
 
-  Widget _buildProfileHeader() {
+  Widget _buildProfileHeader(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [darkGreen, primaryGreen, accentGreen],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: _alpha(primaryGreen, 0.25),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        gradient: AppColors.heroGradient,
+        borderRadius: AppRadius.brXl,
+        boxShadow: AppShadows.accentGlow,
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 74,
-            height: 74,
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withOpacity(0.25),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.75),
-                width: 1.5,
-              ),
-            ),
-            child: const CircleAvatar(
-              backgroundColor: Colors.white,
-              child: Icon(
-                Icons.person_rounded,
-                size: 40,
-                color: primaryGreen,
-              ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: <Widget>[
+          Positioned(
+            right: -26,
+            top: -30,
+            child: Icon(
+              Icons.eco_rounded,
+              size: 130,
+              color: Colors.white.withValues(alpha: 0.10),
             ),
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.18),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    "FRESH MEMBER",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.7,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 62,
+                    height: 62,
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.28),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.6),
+                        width: 1.4,
+                      ),
+                    ),
+                    child: const CircleAvatar(
+                      backgroundColor: Colors.white,
+                      child: Icon(
+                        Icons.person_rounded,
+                        size: 30,
+                        color: AppColors.accent,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  "Happy Shopper",
-                  style: TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: AppRadius.brPill,
+                          ),
+                          child: const Text(
+                            'FRESH MEMBER',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Happy Shopper',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          'Welcome to your grocery profile',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.8),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  "Welcome to your grocery profile",
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.88),
-                    fontSize: 13,
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                children: <Widget>[
+                  BlocBuilder<FavoriteCubit, FavoriteState>(
+                    builder: (BuildContext context, FavoriteState state) {
+                      return _StatPill(
+                        value:
+                            '${context.read<FavoriteCubit>().favoriteProducts.length}',
+                        label: 'saved',
+                      );
+                    },
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+                  const SizedBox(width: AppSpacing.sm),
+                  BlocBuilder<CartCubit, CartState>(
+                    builder: (BuildContext context, CartState state) {
+                      return _StatPill(
+                        value: '${context.read<CartCubit>().cartItems.length}',
+                        label: 'in basket',
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),
@@ -170,46 +213,40 @@ class ProfilePage extends StatelessWidget {
   Widget _buildMenuCard(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: AppRadius.brLg,
+        border: Border.all(color: AppColors.outlineSoft),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
-        children: [
+        children: <Widget>[
           _buildListTile(
             context,
             icon: Icons.favorite_rounded,
-            iconColor: const Color(0xFFEF4444),
-            badgeBg: const Color(0xFFFEE2E2),
-            title: "Wishlist",
-            subtitle: "View your saved favorite items",
+            iconColor: context.semantic.heart,
+            badgeBg: context.semantic.dangerContainer,
+            title: 'Wishlist',
+            subtitle: 'View your saved items',
             routeName: '/favorite',
           ),
-          Divider(height: 1, indent: 68, endIndent: 16, color: Colors.grey.shade100),
+          const Divider(height: 1, indent: 68, endIndent: AppSpacing.md),
           _buildListTile(
             context,
-            icon: Icons.shopping_cart_rounded,
-            iconColor: primaryGreen,
-            badgeBg: backgroundGreen,
-            title: "My Cart",
-            subtitle: "Check items ready for checkout",
+            icon: Icons.shopping_basket_rounded,
+            iconColor: AppColors.accent,
+            badgeBg: AppColors.accentSoft,
+            title: 'My basket',
+            subtitle: 'Check items ready for checkout',
             routeName: '/cart',
           ),
-          Divider(height: 1, indent: 68, endIndent: 16, color: Colors.grey.shade100),
+          const Divider(height: 1, indent: 68, endIndent: AppSpacing.md),
           _buildListTile(
             context,
             icon: Icons.help_outline_rounded,
-            iconColor: const Color(0xFF0284C7),
-            badgeBg: const Color(0xFFE0F2FE),
-            title: "Help & Support",
-            subtitle: "Get assistance and answers",
+            iconColor: AppColors.ocean,
+            badgeBg: AppColors.oceanSoft,
+            title: 'Help & support',
+            subtitle: 'Get assistance and answers',
             routeName: '/help',
           ),
         ],
@@ -222,44 +259,43 @@ class ProfilePage extends StatelessWidget {
       height: 52,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white,
-          side: BorderSide(color: const Color(0xFFDC2626).withOpacity(0.45)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+          backgroundColor: AppColors.surface,
+          foregroundColor: context.semantic.danger,
+          side: BorderSide(
+            color: context.semantic.danger.withValues(alpha: 0.32),
           ),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.brSm),
         ),
         onPressed: () async {
-          final shouldLogout = await showDialog<bool>(
+          final bool? shouldLogout = await showDialog<bool>(
             context: context,
-            builder: (dialogContext) => AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+            builder: (BuildContext dialogContext) => AlertDialog(
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppRadius.brXl,
               ),
-              title: const Text(
-                "Sign Out",
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
+              title: const Text('Sign out?'),
               content: const Text(
-                "Are you sure you want to sign out of your account?",
+                'Are you sure you want to sign out of your account?',
               ),
-              actions: [
+              actions: <Widget>[
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: Text(
-                    "Cancel",
-                    style: TextStyle(color: Colors.grey[700]),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
                   ),
+                  child: const Text('Cancel'),
                 ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFDC2626),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: dialogContext.semantic.danger,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                    minimumSize: const Size(0, 44),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppRadius.brXs,
                     ),
                   ),
                   onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text("Sign Out"),
+                  child: const Text('Sign out'),
                 ),
               ],
             ),
@@ -275,20 +311,12 @@ class ProfilePage extends StatelessWidget {
         },
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.logout_rounded,
-              color: Color(0xFFDC2626),
-              size: 20,
-            ),
-            SizedBox(width: 8),
+          children: <Widget>[
+            Icon(Icons.logout_rounded, size: 19),
+            SizedBox(width: AppSpacing.xs),
             Text(
-              "Sign Out",
-              style: TextStyle(
-                color: Color(0xFFDC2626),
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
+              'Sign out',
+              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -296,66 +324,8 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildBottomNav(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: BottomNavigationBar(
-        currentIndex: 3,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        elevation: 0,
-        selectedItemColor: primaryGreen,
-        unselectedItemColor: Colors.grey[500],
-        selectedLabelStyle: const TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontWeight: FontWeight.w500,
-          fontSize: 12,
-        ),
-        onTap: (index) {
-          if (index == 0) {
-            Navigator.pushNamed(context, '/allProducts');
-          }
-          if (index == 1) Navigator.pushNamed(context, '/favorite');
-          if (index == 2) Navigator.pushNamed(context, '/cart');
-          if (index == 3) return;
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_rounded),
-            label: "Home",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.favorite_rounded),
-            label: "Fav",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart_rounded),
-            label: "Cart",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_rounded),
-            label: "Profile",
-          ),
-        ],
-      ),
-    );
-  }
-
   static Widget _buildListTile(
-    BuildContext context,
-    {
+    BuildContext context, {
     required IconData icon,
     required Color iconColor,
     required Color badgeBg,
@@ -364,48 +334,80 @@ class ProfilePage extends StatelessWidget {
     required String routeName,
   }) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       leading: Container(
-        width: 44,
-        height: 44,
+        width: 42,
+        height: 42,
         decoration: BoxDecoration(
           color: badgeBg,
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: AppRadius.brXs,
         ),
-        child: Icon(icon, color: iconColor, size: 22),
+        child: Icon(icon, color: iconColor, size: 20),
       ),
       title: Text(
         title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 15,
-          color: Color(0xFF0F172A),
-        ),
+        style: context.type.titleMedium?.copyWith(fontWeight: FontWeight.w700),
       ),
-      subtitle: Text(
-        subtitle,
-        style: TextStyle(
-          color: Colors.grey[600],
-          fontSize: 12,
-        ),
-      ),
+      subtitle: Text(subtitle, style: context.type.bodySmall),
       trailing: Container(
-        width: 30,
-        height: 30,
+        width: 28,
+        height: 28,
         decoration: BoxDecoration(
-          color: surfaceSoft,
-          borderRadius: BorderRadius.circular(9),
+          color: AppColors.background,
+          borderRadius: AppRadius.brXs,
         ),
         child: const Icon(
           Icons.chevron_right_rounded,
-          size: 18,
-          color: Color(0xFF475569),
+          size: 17,
+          color: AppColors.textSecondary,
         ),
       ),
       onTap: () {
         Navigator.pushNamed(context, routeName);
       },
+    );
+  }
+}
+
+class _StatPill extends StatelessWidget {
+  const _StatPill({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.16),
+        borderRadius: AppRadius.brPill,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.78),
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

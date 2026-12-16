@@ -1,83 +1,64 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_project_team/logic/cubit/cart_cubit.dart';
-import 'package:flutter_project_team/model.dart';
+
+import '../../logic/cubit/cart_cubit.dart';
+import '../../data/product_model.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_spacing.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/formatters.dart';
+import '../../widgets/add_to_cart_button.dart';
+import '../../widgets/app_bottom_nav.dart';
+import '../../widgets/app_feedback.dart';
+import '../../widgets/product_image.dart';
+import '../../widgets/state_views.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
-  static const Color _primaryGreen = Color(0xFF15803D);
-  static const Color _darkGreen = Color(0xFF064E3B);
-  static const Color _accentGreen = Color(0xFF22C55E);
-  static const Color _surfaceSoft = Color(0xFFF8FAFC);
-
-  static Color _alpha(Color color, double opacity) {
-    return color.withOpacity(opacity.clamp(0.0, 1.0));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _surfaceSoft,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: _surfaceSoft,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: true,
         leading: Padding(
-          padding: const EdgeInsets.only(left: 12),
-          child: Center(
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade200),
-              ),
-              child: IconButton(
-                padding: EdgeInsets.zero,
-                icon: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: Color(0xFF0F172A),
-                  size: 18,
-                ),
-                onPressed: () => Navigator.pop(context),
-              ),
+          padding: const EdgeInsets.only(left: AppSpacing.sm),
+          child: IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.arrow_back_rounded, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.surface,
+              side: const BorderSide(color: AppColors.outlineSoft),
             ),
           ),
         ),
-        title: const Text(
-          'My Cart',
-          style: TextStyle(
-            color: Color(0xFF0F172A),
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-          ),
+        title: Text(
+          'Your basket',
+          style: context.type.headlineMedium?.copyWith(letterSpacing: -0.4),
         ),
-        actions: [
+        actions: <Widget>[
           BlocBuilder<CartCubit, CartState>(
-            builder: (context, state) {
-              final count = context.read<CartCubit>().cartItems.length;
-              if (count == 0) return const SizedBox(width: 16);
+            builder: (BuildContext context, CartState state) {
+              final int count = context.read<CartCubit>().cartItems.length;
+              if (count == 0) return const SizedBox(width: AppSpacing.lg);
               return Padding(
-                padding: const EdgeInsets.only(right: 16),
+                padding: const EdgeInsets.only(right: AppSpacing.lg),
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
+                      horizontal: AppSpacing.sm,
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: _alpha(_primaryGreen, 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.accentSoft,
+                      borderRadius: AppRadius.brPill,
                     ),
                     child: Text(
-                      "$count ${count == 1 ? 'item' : 'items'}",
+                      '$count ${count == 1 ? 'item' : 'items'}',
                       style: const TextStyle(
-                        color: _darkGreen,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        color: AppColors.accentDeep,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
@@ -88,181 +69,60 @@ class CartScreen extends StatelessWidget {
         ],
       ),
       body: BlocBuilder<CartCubit, CartState>(
-        builder: (context, state) {
-          final cubit = context.read<CartCubit>();
-          final cartItems = cubit.cartItems;
+        builder: (BuildContext context, CartState state) {
+          final CartCubit cubit = context.read<CartCubit>();
+          final List<ProductModel> cartItems = cubit.cartItems;
 
           if (cartItems.isEmpty) {
-            return _buildEmptyCart(context);
+            return AppStateView(
+              icon: Icons.shopping_basket_outlined,
+              title: 'Your basket is empty',
+              message: 'Add a few fresh things and they will show up here.',
+              actionLabel: 'Browse products',
+              onAction: () => Navigator.pushReplacementNamed(context, '/'),
+            );
           }
 
-          return Column(
-            children: [
-              Expanded(
-                child: ListView.separated(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
-                  itemCount: cartItems.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final item = cartItems[index];
-                    return CartItemWidget(
-                      product: item,
-                      onAdd: () => cubit.addToCart(item),
-                      onRemove: () => cubit.decreaseQuantity(item),
-                      onDelete: () => cubit.removeFromCart(item),
-                    );
-                  },
-                ),
-              ),
-              CartSummary(
-                totalPrice: cubit.totalPrice,
-                itemCount: cartItems.length,
-              ),
-            ],
+          return ListView.separated(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.xs,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
+            itemCount: cartItems.length + 1,
+            separatorBuilder: (BuildContext context, int index) =>
+                const SizedBox(height: AppSpacing.sm),
+            itemBuilder: (BuildContext context, int index) {
+              if (index == cartItems.length) {
+                return Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: CartSummary(
+                    totalPrice: cubit.totalPrice,
+                    itemCount: cartItems.length,
+                  ),
+                );
+              }
+              final ProductModel item = cartItems[index];
+              return CartItemWidget(
+                product: item,
+                onAdd: () => cubit.addToCart(item),
+                onRemove: () => cubit.decreaseQuantity(item),
+                onDelete: () => cubit.removeFromCart(item),
+              );
+            },
           );
         },
       ),
-      bottomNavigationBar: _buildBottomNav(context),
-    );
-  }
-
-  Widget _buildEmptyCart(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Container(
-          padding: const EdgeInsets.all(28),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.grey.shade200),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 78,
-                height: 78,
-                decoration: BoxDecoration(
-                  color: _alpha(_primaryGreen, 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.shopping_cart_outlined,
-                  size: 38,
-                  color: _primaryGreen,
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                "Your cart is empty! 🛒",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF0F172A),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                "Looks like you haven't added any fresh groceries yet.",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  color: Colors.grey[600],
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 22),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: () =>
-                      Navigator.pushReplacementNamed(context, '/'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryGreen,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: const Text(
-                    "Browse Products",
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBottomNav(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: BottomNavigationBar(
+      bottomNavigationBar: AppBottomNav(
         currentIndex: 2,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        elevation: 0,
-        selectedItemColor: _primaryGreen,
-        unselectedItemColor: Colors.grey[500],
-        selectedLabelStyle: const TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontWeight: FontWeight.w500,
-          fontSize: 12,
-        ),
-        onTap: (index) {
+        onTap: (int index) {
           if (index == 0) Navigator.pushReplacementNamed(context, '/');
           if (index == 1) Navigator.pushNamed(context, '/favorite');
           if (index == 2) return;
           if (index == 3) Navigator.pushNamed(context, '/profile');
         },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_rounded),
-            label: "Home",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.favorite_rounded),
-            label: "Fav",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart_rounded),
-            label: "Cart",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_rounded),
-            label: "Profile",
-          ),
-        ],
       ),
     );
   }
@@ -282,11 +142,8 @@ class CartItemWidget extends StatelessWidget {
     required this.onDelete,
   });
 
-  static const Color _primaryGreen = Color(0xFF15803D);
-  static const Color _darkGreen = Color(0xFF064E3B);
-
   double get _unitPrice {
-    final dynamic raw = product.price;
+    final dynamic raw = product.effectivePrice;
     if (raw == null) return 0.0;
     if (raw is num) return raw.toDouble();
     return double.tryParse(raw.toString().trim()) ?? 0.0;
@@ -296,143 +153,76 @@ class CartItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String imageUrl = (product.image ?? '').trim();
     final double lineTotal = _unitPrice * _qty;
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: AppRadius.brLg,
+        border: Border.all(color: AppColors.outlineSoft),
+        boxShadow: AppShadows.card,
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(15),
-            child: Container(
-              width: 82,
-              height: 82,
-              color: const Color(0xFFF1F5F9),
-              child: imageUrl.isEmpty
-                  ? const Icon(
-                      Icons.image_not_supported_outlined,
-                      color: Colors.grey,
-                    )
-                  : Image.network(
-                      imageUrl,
-                      width: 82,
-                      height: 82,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => const Icon(
-                        Icons.broken_image_outlined,
-                        color: Colors.grey,
-                      ),
-                    ),
-            ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            width: 82,
+            height: 82,
+            child: ProductImage(source: product.image ?? ''),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Expanded(
                       child: Text(
-                        product.title ?? "No Name",
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15.5,
-                          color: Color(0xFF0F172A),
-                        ),
+                        product.title ?? 'No Name',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        style: context.type.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 6),
                     InkWell(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: AppRadius.brXs,
                       onTap: onDelete,
-                      child: Padding(
-                        padding: const EdgeInsets.all(2),
+                      child: const Padding(
+                        padding: EdgeInsets.all(2),
                         child: Icon(
                           Icons.delete_outline_rounded,
-                          color: Colors.red.shade400,
-                          size: 20,
+                          size: 19,
+                          color: AppColors.textTertiary,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
-                  "Unit: \$${_unitPrice.toStringAsFixed(2)}",
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  '${money(_unitPrice)} each',
+                  style: context.type.bodySmall?.copyWith(fontSize: 11.5),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.xs),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
+                  children: <Widget>[
                     Text(
-                      "\$${lineTotal.toStringAsFixed(2)}",
-                      style: const TextStyle(
-                        color: _darkGreen,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
+                      money(lineTotal),
+                      style: context.type.titleLarge?.copyWith(
+                        fontSize: 15,
+                        color: AppColors.accentDeep,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(11),
-                        border: Border.all(color: Colors.grey.shade200),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _StepperButton(
-                            icon: Icons.remove_rounded,
-                            color: Colors.grey.shade700,
-                            onTap: onRemove,
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
-                            child: Text(
-                              "$_qty",
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14.5,
-                                color: Color(0xFF0F172A),
-                              ),
-                            ),
-                          ),
-                          _StepperButton(
-                            icon: Icons.add_rounded,
-                            color: _primaryGreen,
-                            onTap: onAdd,
-                          ),
-                        ],
-                      ),
+                    _QuantityStepper(
+                      quantity: _qty,
+                      onAdd: onAdd,
+                      onRemove: onRemove,
                     ),
                   ],
                 ),
@@ -445,34 +235,85 @@ class CartItemWidget extends StatelessWidget {
   }
 }
 
-class _StepperButton extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _StepperButton({
-    required this.icon,
-    required this.color,
-    required this.onTap,
+class _QuantityStepper extends StatelessWidget {
+  const _QuantityStepper({
+    required this.quantity,
+    required this.onAdd,
+    required this.onRemove,
   });
+
+  final int quantity;
+  final VoidCallback onAdd;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: AppRadius.brPill,
+        border: Border.all(color: AppColors.outlineSoft),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          _StepButton(
+            icon: Icons.remove_rounded,
+            onTap: onRemove,
+            filled: false,
+          ),
+          AnimatedSwitcher(
+            duration: AppDurations.fast,
+            transitionBuilder: (Widget child, Animation<double> animation) =>
+                FadeTransition(opacity: animation, child: child),
+            child: Padding(
+              key: ValueKey<int>(quantity),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: Text(
+                '$quantity',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13.5,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ),
+          _StepButton(icon: Icons.add_rounded, onTap: onAdd, filled: true),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    required this.icon,
+    required this.onTap,
+    required this.filled,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(8),
+      color: filled ? AppColors.accent : AppColors.surface,
+      shape: const CircleBorder(),
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        customBorder: const CircleBorder(),
         onTap: onTap,
-        child: Container(
-          width: 28,
-          height: 28,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: color.withOpacity(0.35)),
+        child: SizedBox(
+          width: 26,
+          height: 26,
+          child: Icon(
+            icon,
+            size: 15,
+            color: filled ? Colors.white : AppColors.textSecondary,
           ),
-          child: Icon(icon, size: 16, color: color),
         ),
       ),
     );
@@ -489,138 +330,64 @@ class CartSummary extends StatelessWidget {
     this.itemCount = 0,
   });
 
-  static const Color _primaryGreen = Color(0xFF15803D);
-  static const Color _darkGreen = Color(0xFF064E3B);
-  static const Color _accentGreen = Color(0xFF22C55E);
-
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border(top: BorderSide(color: Colors.grey.shade200)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.07),
-            blurRadius: 20,
-            offset: const Offset(0, -6),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: AppRadius.brXl,
+        border: Border.all(color: AppColors.outlineSoft),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: [
+        children: <Widget>[
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
+            children: <Widget>[
               Text(
-                "Delivery ($itemCount ${itemCount == 1 ? 'item' : 'items'})",
-                style: TextStyle(
-                  fontSize: 13.5,
-                  color: Colors.grey[600],
-                  fontWeight: FontWeight.w500,
-                ),
+                'Delivery ($itemCount ${itemCount == 1 ? 'item' : 'items'})',
+                style: context.type.bodyMedium,
               ),
               const Text(
-                "Free",
+                'Free',
                 style: TextStyle(
-                  fontSize: 13.5,
-                  color: _primaryGreen,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: AppColors.accent,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
           const Divider(height: 1),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                "Total",
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF0F172A),
-                ),
-              ),
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Text('Total', style: context.type.titleLarge),
               Text(
-                "\$${totalPrice.toStringAsFixed(2)}",
-                style: const TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  color: _darkGreen,
+                money(totalPrice),
+                style: context.type.displaySmall?.copyWith(
+                  fontSize: 24,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                gradient: const LinearGradient(
-                  colors: [_primaryGreen, _accentGreen],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: _primaryGreen.withOpacity(0.32),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      SnackBar(
-                        backgroundColor: _primaryGreen,
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        content: const Text(
-                          "Proceeding to checkout...",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Checkout",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    Icon(Icons.arrow_forward_rounded, size: 19),
-                  ],
-                ),
-              ),
-            ),
+          const SizedBox(height: AppSpacing.md),
+          AddToCartButton(
+            label: 'Checkout',
+            icon: Icons.arrow_forward_rounded,
+            onPressed: () {
+              showAppSnack(
+                context,
+                'Proceeding to checkout...',
+                tone: AppSnackTone.info,
+              );
+            },
           ),
         ],
       ),

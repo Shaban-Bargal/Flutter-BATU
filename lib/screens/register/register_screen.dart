@@ -1,5 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+
+import '../../theme/app_colors.dart';
+import '../../theme/app_spacing.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/app_feedback.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -32,11 +37,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     ),
   );
 
-  // ألوان الهوية البصرية للمتجر (نفس ألوان LoginScreen)
-  static const Color _primaryGreen = Color(0xFF15803D);
-  static const Color _darkGreen = Color(0xFF064E3B);
-  static const Color _accentGreen = Color(0xFF22C55E);
-
   @override
   void initState() {
     super.initState();
@@ -64,9 +64,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Color get _strengthColor {
-    if (_passwordStrength < 0.4) return const Color(0xFFEF4444);
-    if (_passwordStrength < 0.75) return const Color(0xFFF59E0B);
-    return _primaryGreen;
+    if (_passwordStrength < 0.4) return AppColors.danger;
+    if (_passwordStrength < 0.75) return AppColors.warning;
+    return AppColors.accent;
   }
 
   String get _strengthLabel {
@@ -142,37 +142,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   void _showSnackBar(String message, {required bool isError}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(
-                isError ? Icons.error_outline : Icons.check_circle_outline,
-                color: Colors.white,
-                size: 20,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  message,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: isError ? const Color(0xFFDC2626) : _primaryGreen,
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-      );
+    showAppSnack(
+      context,
+      message,
+      tone: isError ? AppSnackTone.error : AppSnackTone.success,
+      duration: const Duration(milliseconds: 2200),
+    );
   }
 
   String? _validateName(String? value) {
@@ -217,375 +192,350 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      labelStyle: TextStyle(color: Colors.grey[700], fontSize: 14),
-      hintStyle: TextStyle(color: Colors.grey[400], fontSize: 13),
-      prefixIcon: Icon(prefixIcon, color: _primaryGreen, size: 22),
+      prefixIcon: Icon(prefixIcon, color: AppColors.accent, size: 20),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: const Color(0xFFF8FAFC),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.grey.shade200),
+      fillColor: AppColors.background,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 18,
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.grey.shade200),
+      border: const OutlineInputBorder(
+        borderRadius: AppRadius.brSm,
+        borderSide: BorderSide(color: AppColors.outlineSoft),
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: _primaryGreen, width: 1.8),
+      enabledBorder: const OutlineInputBorder(
+        borderRadius: AppRadius.brSm,
+        borderSide: BorderSide(color: AppColors.outlineSoft),
       ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.4),
+      focusedBorder: const OutlineInputBorder(
+        borderRadius: AppRadius.brSm,
+        borderSide: BorderSide(color: AppColors.accent, width: 1.8),
       ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.8),
+      errorBorder: const OutlineInputBorder(
+        borderRadius: AppRadius.brSm,
+        borderSide: BorderSide(color: AppColors.danger, width: 1.4),
+      ),
+      focusedErrorBorder: const OutlineInputBorder(
+        borderRadius: AppRadius.brSm,
+        borderSide: BorderSide(color: AppColors.danger, width: 1.8),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [_darkGreen, _primaryGreen, _accentGreen],
-            stops: [0.0, 0.45, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // شريط علوي شفاف مع زر رجوع أنيق
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                        onPressed: () => Navigator.pop(context),
-                      ),
+      backgroundColor: AppColors.accentDeeper,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(gradient: AppColors.heroGradient),
+        child: Stack(
+          children: <Widget>[
+            const Positioned.fill(
+              child: IgnorePointer(child: CustomPaint(painter: _RipplePainter())),
+            ),
+            SafeArea(
+              child: Column(
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.sm,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                      0,
                     ),
-                  ],
-                ),
-              ),
-
-              // محتوى الصفحة القابل للتمرير
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
-                    ),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0.0, end: 1.0),
-                      duration: const Duration(milliseconds: 600),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, value, child) {
-                        return Opacity(
-                          opacity: value,
-                          child: Transform.translate(
-                            offset: Offset(0, 18 * (1 - value)),
-                            child: child,
+                    child: Row(
+                      children: <Widget>[
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.arrow_back_rounded),
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.16,
+                            ),
+                            foregroundColor: Colors.white,
                           ),
-                        );
-                      },
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 440),
-                        child: Column(
-                          children: [
-                            // شعار علوي متناسق مع شاشة الدخول
-                            Container(
-                              width: 78,
-                              height: 78,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.18),
-                                    blurRadius: 22,
-                                    offset: const Offset(0, 10),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        const Text(
+                          "Create account",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.lg,
+                        ),
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(begin: 0.0, end: 1.0),
+                          duration: const Duration(milliseconds: 600),
+                          curve: Curves.easeOutCubic,
+                          builder:
+                              (
+                                BuildContext context,
+                                double value,
+                                Widget? child,
+                              ) {
+                                return Opacity(
+                                  opacity: value,
+                                  child: Transform.translate(
+                                    offset: Offset(0, 18 * (1 - value)),
+                                    child: child,
                                   ),
-                                ],
-                              ),
-                              child: const Icon(
-                                Icons.person_add_alt_1_rounded,
-                                size: 38,
-                                color: _primaryGreen,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            const Text(
-                              "Create Account",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 27,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.4,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              "Sign up to start shopping smarter",
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.88),
-                                fontSize: 13.5,
-                              ),
-                            ),
-                            SizedBox(height: size.height * 0.025),
-
-                            // بطاقة التسجيل الرئيسية
-                            Container(
-                              padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(28),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.16),
-                                    blurRadius: 32,
-                                    offset: const Offset(0, 16),
+                                );
+                              },
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 440),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  "JOIN FRESHCART",
+                                  style: context.type.labelSmall?.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.62),
+                                    letterSpacing: 1.8,
                                   ),
-                                ],
-                              ),
-                              child: Form(
-                                key: _formKey,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    // حقل الاسم الكامل
-                                    TextFormField(
-                                      controller: _nameController,
-                                      keyboardType: TextInputType.name,
-                                      textCapitalization:
-                                          TextCapitalization.words,
-                                      textInputAction: TextInputAction.next,
-                                      style: const TextStyle(
-                                        color: Color(0xFF0F172A),
-                                        fontSize: 15,
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                                const Text(
+                                  "One account.\nEverything fresh.",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 30,
+                                    height: 1.14,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.9,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.lg),
+                                _buildFormCard(context),
+                                const SizedBox(height: AppSpacing.lg),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      "Already have an account?",
+                                      style: TextStyle(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.78,
+                                        ),
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w500,
                                       ),
-                                      decoration: _buildInputDecoration(
-                                        label: "Full Name",
-                                        hint: "Enter your full name",
-                                        prefixIcon: Icons.person_rounded,
-                                      ),
-                                      validator: _validateName,
                                     ),
-                                    const SizedBox(height: 15),
-
-                                    // حقل البريد الإلكتروني
-                                    TextFormField(
-                                      controller: _emailController,
-                                      keyboardType: TextInputType.emailAddress,
-                                      textInputAction: TextInputAction.next,
-                                      autocorrect: false,
-                                      style: const TextStyle(
-                                        color: Color(0xFF0F172A),
-                                        fontSize: 15,
-                                      ),
-                                      decoration: _buildInputDecoration(
-                                        label: "Email Address",
-                                        hint: "name@example.com",
-                                        prefixIcon:
-                                            Icons.alternate_email_rounded,
-                                      ),
-                                      validator: _validateEmail,
-                                    ),
-                                    const SizedBox(height: 15),
-
-                                    // حقل كلمة المرور
-                                    TextFormField(
-                                      controller: _passwordController,
-                                      obscureText: _obscurePassword,
-                                      textInputAction: TextInputAction.done,
-                                      onFieldSubmitted: (_) =>
-                                          _isLoading ? null : _register(),
-                                      style: const TextStyle(
-                                        color: Color(0xFF0F172A),
-                                        fontSize: 15,
-                                      ),
-                                      decoration: _buildInputDecoration(
-                                        label: "Password",
-                                        hint: "At least 6 characters",
-                                        prefixIcon: Icons.lock_rounded,
-                                        suffixIcon: IconButton(
-                                          onPressed: () {
-                                            setState(() {
-                                              _obscurePassword =
-                                                  !_obscurePassword;
-                                            });
-                                          },
-                                          icon: Icon(
-                                            _obscurePassword
-                                                ? Icons.visibility_off_outlined
-                                                : Icons.visibility_outlined,
-                                            color: Colors.grey[600],
-                                            size: 21,
-                                          ),
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: Colors.white,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: AppSpacing.xs,
                                         ),
                                       ),
-                                      validator: _validatePassword,
-                                    ),
-
-                                    // مؤشر قوة كلمة المرور
-                                    if (_passwordController.text.isNotEmpty) ...[
-                                      const SizedBox(height: 10),
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              child: LinearProgressIndicator(
-                                                value: _passwordStrength,
-                                                minHeight: 5,
-                                                backgroundColor:
-                                                    Colors.grey.shade200,
-                                                valueColor:
-                                                    AlwaysStoppedAnimation<
-                                                      Color
-                                                    >(_strengthColor),
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Text(
-                                            _strengthLabel,
-                                            style: TextStyle(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: _strengthColor,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-
-                                    const SizedBox(height: 24),
-
-                                    // زر إنشاء الحساب
-                                    SizedBox(
-                                      height: 54,
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
-                                          gradient: const LinearGradient(
-                                            colors: [
-                                              _primaryGreen,
-                                              _accentGreen,
-                                            ],
-                                          ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: _primaryGreen.withValues(
-                                                alpha: 0.35,
-                                              ),
-                                              blurRadius: 14,
-                                              offset: const Offset(0, 6),
-                                            ),
-                                          ],
-                                        ),
-                                        child: ElevatedButton(
-                                          onPressed:
-                                              _isLoading ? null : _register,
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: Colors.transparent,
-                                            shadowColor: Colors.transparent,
-                                            foregroundColor: Colors.white,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(16),
-                                            ),
-                                          ),
-                                          child: _isLoading
-                                              ? const SizedBox(
-                                                  height: 22,
-                                                  width: 22,
-                                                  child: CircularProgressIndicator(
-                                                    color: Colors.white,
-                                                    strokeWidth: 2.4,
-                                                  ),
-                                                )
-                                              : const Text(
-                                                  "Sign Up",
-                                                  style: TextStyle(
-                                                    fontSize: 16.5,
-                                                    fontWeight: FontWeight.bold,
-                                                    letterSpacing: 0.4,
-                                                  ),
-                                                ),
+                                      child: const Text(
+                                        "Sign in",
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 13.5,
+                                          decoration: TextDecoration.underline,
+                                          decorationColor: Colors.white,
+                                          decorationThickness: 2,
                                         ),
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ),
-
-                            const SizedBox(height: 20),
-
-                            // رابط العودة لتسجيل الدخول
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  "Already have an account?",
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                  ),
-                                  child: const Text(
-                                    "Login",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 14.5,
-                                      decoration: TextDecoration.underline,
-                                      decorationColor: Colors.white,
-                                    ),
-                                  ),
-                                ),
                               ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  Widget _buildFormCard(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: AppRadius.brXl,
+        boxShadow: AppShadows.lifted,
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            TextFormField(
+              controller: _nameController,
+              keyboardType: TextInputType.name,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+              decoration: _buildInputDecoration(
+                label: "Full name",
+                hint: "Your name",
+                prefixIcon: Icons.person_outline_rounded,
+              ),
+              validator: _validateName,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autocorrect: false,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+              decoration: _buildInputDecoration(
+                label: "Email address",
+                hint: "name@example.com",
+                prefixIcon: Icons.alternate_email_rounded,
+              ),
+              validator: _validateEmail,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            TextFormField(
+              controller: _passwordController,
+              obscureText: _obscurePassword,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _isLoading ? null : _register(),
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+              decoration: _buildInputDecoration(
+                label: "Password",
+                hint: "At least 6 characters",
+                prefixIcon: Icons.lock_outline_rounded,
+                suffixIcon: IconButton(
+                  onPressed: () {
+                    setState(() => _obscurePassword = !_obscurePassword);
+                  },
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    color: AppColors.textSecondary,
+                    size: 20,
+                  ),
+                ),
+              ),
+              validator: _validatePassword,
+            ),
+            if (_passwordController.text.isNotEmpty) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: AppRadius.brPill,
+                      child: LinearProgressIndicator(
+                        value: _passwordStrength,
+                        minHeight: 5,
+                        backgroundColor: AppColors.surfaceMuted,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          _strengthColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    _strengthLabel,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: _strengthColor,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: AppSpacing.xl),
+            SizedBox(
+              height: 54,
+              child: FilledButton(
+                onPressed: _isLoading ? null : _register,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: Colors.white,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.brSm,
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+                child: _isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.4,
+                        ),
+                      )
+                    : const Text("Create account"),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RipplePainter extends CustomPainter {
+  const _RipplePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Offset center = Offset(size.width * 0.94, size.height * 0.04);
+    final Paint stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..color = Colors.white.withValues(alpha: 0.10);
+    for (int i = 1; i <= 6; i++) {
+      canvas.drawCircle(center, 60.0 * i, stroke);
+    }
+    final Paint glow = Paint()
+      ..shader = RadialGradient(
+        colors: <Color>[
+          AppColors.accentBright.withValues(alpha: 0.26),
+          AppColors.accentBright.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromCircle(center: center, radius: 220));
+    canvas.drawCircle(center, 220, glow);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

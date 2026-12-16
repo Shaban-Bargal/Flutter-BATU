@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'model.dart';
+import 'product_model.dart';
 
 class ApiService {
   final Dio _dio = Dio();
@@ -19,7 +19,6 @@ class ApiService {
         throw Exception('Failed to load products');
       }
     } catch (e) {
-      print("Error fetching products: $e");
       throw Exception('Error: $e');
     }
   }

@@ -1,4 +1,4 @@
-import 'package:flutter_project_team/model.dart';
+import '../../data/product_model.dart';
 
 sealed class ProductState {}
 

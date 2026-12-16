@@ -61,46 +61,6 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  assets:
-    - assets/images/vegetables.jfif
-    - assets/images/fruits.jfif
-    - assets/images/bakery.jfif
-    - assets/images/spices.jfif
-    - assets/images/tomato.jfif
-    - assets/images/banana.jfif
-    - assets/images/bread-2.jfif
-    - assets/images/pepper.jfif
-    - assets/images/Cinnamon.jfif
-    - assets/images/Turmeric.jfif
-    - assets/images/Paprika.jfif
-    - assets/images/Cumin.jfif
-    - assets/images/Cardamom.jfif
-    - assets/images/Baguette.jfif
-    - assets/images/Brioche.jfif
-    - assets/images/Croissant.jfif
-    - assets/images/Danish.jfif
-    - assets/images/Sourdough.jfif
-    - assets/images/Carrot.jfif
-    - assets/images/Broccoli.jfif
-    - assets/images/Spinach.jfif
-    - assets/images/Cucumber.jfif
-    - assets/images/potatoes.jfif
-    - assets/images/Apple.jfif
-    - assets/images/برتقال.jfif
-    - assets/images/انناس.jfif
-    - assets/images/عنب.jfif
-    - photo/
-    - photo/Vegetables/
-    - photo/Bakery/
-    - photo/Cleaning/
-    - photo/Clothes/
-    - photo/Dairy/
-    - photo/Drinks/
-    - photo/Fruits/
-    - photo/Spices/
-
-
-
     
 
 

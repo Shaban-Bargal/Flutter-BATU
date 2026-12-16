@@ -1,30 +1,47 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:flutter_project_team/main.dart';
+import 'package:flutter_project_team/data/product_model.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  final Map<String, dynamic> payload = <String, dynamic>{
+    '_id': 'p1',
+    'name': 'Apple 1 kg',
+    'description': <String>['Crisp and juicy', 'Rich in fiber'],
+    'price': 120,
+    'offerPrice': 110,
+    'category': 'Fruits',
+    'images': <String>['https://example.com/apple.png'],
+    'inStock': true,
+  };
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('maps the API payload', () {
+    final ProductModel product = ProductModel.fromJson(payload);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(product.id, 'p1');
+    expect(product.title, 'Apple 1 kg');
+    expect(product.description, 'Crisp and juicy, Rich in fiber');
+    expect(product.category, 'Fruits');
+    expect(product.image, 'https://example.com/apple.png');
+    expect(product.price, 120);
+    expect(product.offerPrice, 110);
+    expect(product.effectivePrice, 110);
+    expect(product.hasOffer, isTrue);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('a product without an offer keeps its list price', () {
+    final ProductModel product = ProductModel.fromJson(
+      <String, dynamic>{...payload}..remove('offerPrice'),
+    );
+
+    expect(product.effectivePrice, 120);
+    expect(product.hasOffer, isFalse);
+  });
+
+  test('copyWith gives the basket its own instance', () {
+    final ProductModel catalogue = ProductModel.fromJson(payload);
+    final ProductModel line = catalogue.copyWith(quantity: 3);
+
+    expect(line.id, catalogue.id);
+    expect(line.quantity, 3);
+    expect(catalogue.quantity, 1);
   });
 }

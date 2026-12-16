@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_project_team/api_service.dart';
-import 'package:flutter_project_team/model.dart';
+import '../../data/api_service.dart';
+import '../../data/product_model.dart';
 import 'product_state.dart';
 
 class ProductCubit extends Cubit<ProductState> {

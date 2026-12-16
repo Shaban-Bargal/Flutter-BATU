@@ -1,5 +1,5 @@
-import 'package:bloc/bloc.dart';
-import 'package:flutter_project_team/model.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../data/product_model.dart';
 
 part 'favorite_state.dart';
 
