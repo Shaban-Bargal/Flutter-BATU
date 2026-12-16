@@ -87,12 +87,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildCategories(context),
                   const SizedBox(height: AppSpacing.xl),
                   _SectionHeader(
+                    title: 'Fresh picks',
+                    actionLabel: 'See all',
+                    onAction: () => Navigator.pushNamed(context, '/freshPicks'),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _buildFreshPicks(context),
+                  const SizedBox(height: AppSpacing.xl),
+                  _SectionHeader(
                     title: 'Popular today',
                     actionLabel: 'See all',
                     onAction: () => Navigator.pushNamed(context, '/allProducts'),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   _buildProductsSection(),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildAboutBanner(context),
                 ],
               ),
             ),
@@ -486,6 +496,110 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// Newest products in the catalogue, newest first - the same list the
+  /// Fresh picks screen shows in full.
+  Widget _buildFreshPicks(BuildContext context) {
+    return BlocBuilder<ProductCubit, ProductState>(
+      builder: (BuildContext context, ProductState state) {
+        if (state is! ProductSuccess) {
+          return const SizedBox(height: 232);
+        }
+
+        final List<ProductModel> newest = <ProductModel>[...state.products]
+          ..sort((ProductModel a, ProductModel b) {
+            final DateTime? left = a.createdAt;
+            final DateTime? right = b.createdAt;
+            if (left == null && right == null) return 0;
+            if (left == null) return 1;
+            if (right == null) return -1;
+            return right.compareTo(left);
+          });
+
+        if (newest.isEmpty) return const SizedBox.shrink();
+
+        return SizedBox(
+          height: 232,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            itemCount: newest.take(8).length,
+            separatorBuilder: (BuildContext context, int index) =>
+                const SizedBox(width: AppSpacing.sm),
+            itemBuilder: (BuildContext context, int index) => SizedBox(
+              width: 158,
+              child: ProductCard(product: newest[index]),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Quiet closing banner that leads to the About page.
+  Widget _buildAboutBanner(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: AppRadius.brLg,
+      child: InkWell(
+        borderRadius: AppRadius.brLg,
+        onTap: () => Navigator.pushNamed(context, '/about'),
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.brLg,
+            border: Border.all(color: AppColors.outlineSoft),
+          ),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft,
+                  borderRadius: AppRadius.brXs,
+                ),
+                child: const Icon(
+                  Icons.storefront_rounded,
+                  size: 20,
+                  color: AppColors.accentDeep,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'About FreshCart',
+                      style: context.type.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    Text(
+                      'Where the catalogue comes from, and how to reach us',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 13,
+                color: AppColors.textTertiary,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

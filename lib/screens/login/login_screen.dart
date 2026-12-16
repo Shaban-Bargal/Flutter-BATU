@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
+import '../../data/api_session.dart';
 import '../../widgets/app_feedback.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -79,6 +80,9 @@ class _LoginScreenState extends State<LoginScreen>
       debugPrint("✅ User Data: ${response.data}");
 
       if (response.statusCode == 200 || response.statusCode == 201) {
+        // Keep the session: the store's orders endpoint is guarded by the
+        // cookie this response sets.
+        ApiSession.instance.capture(response);
         if (mounted) {
           _showSnackBar(
             "Welcome back! Redirecting to store...",

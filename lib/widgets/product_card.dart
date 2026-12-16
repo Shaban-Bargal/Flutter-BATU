@@ -11,6 +11,7 @@ import '../utils/formatters.dart';
 import 'add_to_cart_button.dart';
 import 'app_feedback.dart';
 import 'product_image.dart';
+import '../screens/product_detail/product_detail_screen.dart';
 
 /// Image-forward product tile used by home, all products, the category screens
 /// and the "more from this category" grid.
@@ -35,7 +36,16 @@ class ProductCard extends StatelessWidget {
               (ProductModel item) => item.id == product.id,
             );
 
-            return DecoratedBox(
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (BuildContext context) =>
+                      ProductDetailScreen(product: product),
+                ),
+              ),
+              child: DecoratedBox(
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: AppRadius.brLg,
@@ -184,6 +194,7 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
               ),
             );
           },
