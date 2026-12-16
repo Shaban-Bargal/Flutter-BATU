@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
-import '../../data/api_session.dart';
 import '../../widgets/app_feedback.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -97,7 +96,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       debugPrint("✅ Response Data: ${response.data}");
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        ApiSession.instance.capture(response);
         if (mounted) {
           _showSnackBar(
             "Account created successfully! Please login.",

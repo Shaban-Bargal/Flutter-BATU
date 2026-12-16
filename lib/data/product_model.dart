@@ -8,11 +8,6 @@ class ProductModel {
   double? offerPrice;
   String? category;
   int? quantity;
-  DateTime? createdAt;
-
-  /// The description exactly as the API sends it: a list of short selling
-  /// points, one per line.
-  List<String> descriptionLines = const <String>[];
 
   ProductModel({
     this.id,
@@ -29,20 +24,9 @@ class ProductModel {
     id = json['_id']?.toString();
     title = json['name']?.toString() ?? "No Name";
 
-    if (json['description'] is List) {
-      descriptionLines = (json['description'] as List)
-          .map((dynamic line) => line.toString().trim())
-          .where((String line) => line.isNotEmpty)
-          .toList();
-      description = descriptionLines.join(", ");
-    } else {
-      description = json['description']?.toString() ?? "";
-      descriptionLines = (description ?? '').isEmpty
-          ? const <String>[]
-          : <String>[description ?? ''];
-    }
-
-    createdAt = DateTime.tryParse(json['createdAt']?.toString() ?? '');
+    description = json['description'] is List
+        ? (json['description'] as List).join(", ")
+        : json['description']?.toString() ?? "";
 
     category = json['category']?.toString() ?? "General";
 
@@ -80,6 +64,5 @@ class ProductModel {
         offerPrice: offerPrice,
         category: category,
         quantity: quantity ?? this.quantity,
-      )..createdAt = createdAt
-       ..descriptionLines = descriptionLines;
+      );
 }

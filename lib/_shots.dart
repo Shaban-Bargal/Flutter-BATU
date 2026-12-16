@@ -23,10 +23,6 @@ import 'screens/categories/drinks_screen.dart';
 import 'screens/categories/dairy_screen.dart';
 import 'screens/categories/instant_screen.dart';
 import 'screens/categories/grains_screen.dart';
-import 'screens/orders/orders_screen.dart';
-import 'screens/fresh_picks/fresh_picks_screen.dart';
-import 'screens/about/about_screen.dart';
-import 'screens/product_detail/product_detail_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,34 +74,8 @@ void main() {
           '/dairy': (BuildContext context) => const DairyScreen(),
           '/instant': (BuildContext context) => const InstantScreen(),
           '/grains': (BuildContext context) => const GrainsScreen(),
-          '/orders': (BuildContext context) => const OrdersScreen(),
-          '/freshPicks': (BuildContext context) => const FreshPicksScreen(),
-          '/about': (BuildContext context) => const AboutScreen(),
-          '/productDetail': (BuildContext context) =>
-              const _DetailPreview(),
         },
       ),
     ),
   );
-}
-
-/// Opens the detail page for a real product once the catalogue has loaded.
-class _DetailPreview extends StatelessWidget {
-  const _DetailPreview();
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<ProductCubit, ProductState>(
-      builder: (BuildContext context, ProductState state) {
-        if (state is! ProductSuccess || state.products.isEmpty) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
-        }
-        final ProductModel product = state.products.firstWhere(
-          (ProductModel p) => p.title == 'Apple 1 kg',
-          orElse: () => state.products.first,
-        );
-        return ProductDetailScreen(product: product);
-      },
-    );
-  }
 }
