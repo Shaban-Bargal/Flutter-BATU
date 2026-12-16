@@ -45,6 +45,11 @@ class AppBottomNav extends StatelessWidget {
           label: 'Basket',
         ),
         NavigationDestination(
+          icon: Icon(Icons.receipt_long_outlined),
+          selectedIcon: Icon(Icons.receipt_long_rounded),
+          label: 'Orders',
+        ),
+        NavigationDestination(
           icon: Icon(Icons.person_outline_rounded),
           selectedIcon: Icon(Icons.person_rounded),
           label: 'Profile',

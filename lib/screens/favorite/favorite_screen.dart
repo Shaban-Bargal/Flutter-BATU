@@ -112,7 +112,8 @@ class FavoriteScreen extends StatelessWidget {
           if (index == 0) Navigator.pushReplacementNamed(context, '/');
           if (index == 1) return;
           if (index == 2) Navigator.pushNamed(context, '/cart');
-          if (index == 3) Navigator.pushNamed(context, '/profile');
+          if (index == 3) Navigator.pushNamed(context, '/orders');
+          if (index == 4) Navigator.pushNamed(context, '/profile');
         },
       ),
     );

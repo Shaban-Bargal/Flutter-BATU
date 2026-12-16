@@ -121,7 +121,8 @@ class CartScreen extends StatelessWidget {
           if (index == 0) Navigator.pushReplacementNamed(context, '/');
           if (index == 1) Navigator.pushNamed(context, '/favorite');
           if (index == 2) return;
-          if (index == 3) Navigator.pushNamed(context, '/profile');
+          if (index == 3) Navigator.pushNamed(context, '/orders');
+          if (index == 4) Navigator.pushNamed(context, '/profile');
         },
       ),
     );

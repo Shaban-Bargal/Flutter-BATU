@@ -70,14 +70,15 @@ class ProfilePage extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: AppBottomNav(
-        currentIndex: 3,
+        currentIndex: 4,
         onTap: (int index) {
           if (index == 0) {
             Navigator.pushNamed(context, '/allProducts');
           }
           if (index == 1) Navigator.pushNamed(context, '/favorite');
           if (index == 2) Navigator.pushNamed(context, '/cart');
-          if (index == 3) return;
+          if (index == 3) Navigator.pushNamed(context, '/orders');
+          if (index == 4) return;
         },
       ),
     );

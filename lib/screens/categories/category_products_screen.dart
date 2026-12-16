@@ -81,7 +81,8 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
           if (index == 0) Navigator.pop(context);
           if (index == 1) Navigator.pushNamed(context, '/favorite');
           if (index == 2) Navigator.pushNamed(context, '/cart');
-          if (index == 3) Navigator.pushNamed(context, '/profile');
+          if (index == 3) Navigator.pushNamed(context, '/orders');
+          if (index == 4) Navigator.pushNamed(context, '/profile');
         },
       ),
     );

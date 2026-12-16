@@ -106,7 +106,8 @@ class _HomeScreenState extends State<HomeScreen> {
           if (index == 0) return;
           if (index == 1) Navigator.pushNamed(context, '/favorite');
           if (index == 2) Navigator.pushNamed(context, '/cart');
-          if (index == 3) Navigator.pushNamed(context, '/profile');
+          if (index == 3) Navigator.pushNamed(context, '/orders');
+          if (index == 4) Navigator.pushNamed(context, '/profile');
         },
       ),
     );
