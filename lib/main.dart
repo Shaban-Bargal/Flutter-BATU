@@ -31,11 +31,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        // الكيوبيت المسؤول عن جلب المنتجات
         BlocProvider(create: (context) => ProductCubit()..getProducts()),
-        // الكيوبيت المسؤول عن المفضلة
         BlocProvider(create: (context) => FavoriteCubit()),
-        // إضافة الكيوبيت المسؤول عن السلة لحل مشكلة ProviderNotFound
         BlocProvider(create: (context) => CartCubit()),
       ],
       child: MaterialApp(
@@ -50,7 +47,6 @@ class MyApp extends StatelessWidget {
         initialRoute: '/login',
 
         routes: {
-          // ✅ أضفنا مسار اللوجن والرجستر هنا
           '/login': (context) => const LoginScreen(),
           '/register': (context) => const RegisterScreen(),
 

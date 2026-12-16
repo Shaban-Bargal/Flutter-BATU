@@ -5,7 +5,7 @@ class ProductModel {
   String? image;
   double? price;
   String? category;
-  int? quantity; // ✅ 1. أضف هذا المتغير هنا
+  int? quantity; 
 
   ProductModel({
     this.id,
