@@ -112,17 +112,6 @@ class _DeliveryDetailsSheetState extends State<DeliveryDetailsSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.outline,
-                      borderRadius: AppRadius.brPill,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
                 Text(
                   'Delivery details',
                   style: context.type.headlineMedium?.copyWith(
