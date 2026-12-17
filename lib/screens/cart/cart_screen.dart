@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../logic/cubit/cart_cubit.dart';
+import '../../data/api_service.dart';
+import '../../data/api_session.dart';
+import '../../data/order_model.dart';
 import '../../data/product_model.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
@@ -10,11 +13,84 @@ import '../../utils/formatters.dart';
 import '../../widgets/add_to_cart_button.dart';
 import '../../widgets/app_bottom_nav.dart';
 import '../../widgets/app_feedback.dart';
+import '../../widgets/delivery_details_sheet.dart';
 import '../../widgets/product_image.dart';
 import '../../widgets/state_views.dart';
 
-class CartScreen extends StatelessWidget {
+class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
+
+  @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  bool _placing = false;
+
+  Future<void> _checkout() async {
+    final CartCubit cubit = context.read<CartCubit>();
+    if (cubit.cartItems.isEmpty || _placing) return;
+
+    if (!ApiSession.instance.isSignedIn) {
+      showAppSnack(
+        context,
+        'Sign in to place your order.',
+        tone: AppSnackTone.info,
+      );
+      Navigator.pushNamed(context, '/login');
+      return;
+    }
+
+    setState(() => _placing = true);
+    final ApiService api = ApiService();
+
+    try {
+      String? addressId = await api.firstAddressId();
+      if (!mounted) return;
+
+      if (addressId == null) {
+        final Map<String, dynamic>? details = await showDeliveryDetailsSheet(
+          context,
+        );
+        if (details == null) {
+          if (mounted) setState(() => _placing = false);
+          return;
+        }
+        addressId = await api.addAddress(details);
+      }
+
+      final OrderModel order = await api.placeOrder(
+        items: cubit.cartItems,
+        addressId: addressId,
+      );
+      if (!mounted) return;
+
+      cubit.clear();
+      showAppSnack(
+        context,
+        'Order placed · ${money(order.amount)}',
+        tone: AppSnackTone.success,
+      );
+      Navigator.pushReplacementNamed(context, '/orders');
+    } on NotSignedInException {
+      if (!mounted) return;
+      showAppSnack(
+        context,
+        'Your session ended. Sign in again to order.',
+        tone: AppSnackTone.error,
+      );
+      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+    } catch (error) {
+      if (!mounted) return;
+      showAppSnack(
+        context,
+        friendlyError(error.toString()),
+        tone: AppSnackTone.error,
+      );
+    } finally {
+      if (mounted) setState(() => _placing = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +177,8 @@ class CartScreen extends StatelessWidget {
                   child: CartSummary(
                     totalPrice: cubit.totalPrice,
                     itemCount: cartItems.length,
+                    placing: _placing,
+                    onCheckout: _checkout,
                   ),
                 );
               }
@@ -324,11 +402,15 @@ class _StepButton extends StatelessWidget {
 class CartSummary extends StatelessWidget {
   final double totalPrice;
   final int itemCount;
+  final bool placing;
+  final VoidCallback onCheckout;
 
   const CartSummary({
     super.key,
     required this.totalPrice,
+    required this.onCheckout,
     this.itemCount = 0,
+    this.placing = false,
   });
 
   @override
@@ -380,15 +462,9 @@ class CartSummary extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           AddToCartButton(
-            label: 'Checkout',
-            icon: Icons.arrow_forward_rounded,
-            onPressed: () {
-              showAppSnack(
-                context,
-                'Proceeding to checkout...',
-                tone: AppSnackTone.info,
-              );
-            },
+            label: placing ? 'Placing your order...' : 'Checkout',
+            icon: placing ? Icons.hourglass_top_rounded : Icons.arrow_forward_rounded,
+            onPressed: placing ? () {} : onCheckout,
           ),
         ],
       ),

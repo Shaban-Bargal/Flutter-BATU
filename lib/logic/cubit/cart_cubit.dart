@@ -42,6 +42,11 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
+  void clear() {
+    _cartItems.clear();
+    emit(CartUpdated(List.from(_cartItems), totalPrice));
+  }
+
   double get totalPrice {
     double total = 0.0;
     for (var item in _cartItems) {

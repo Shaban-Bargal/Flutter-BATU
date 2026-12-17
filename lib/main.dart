@@ -21,6 +21,7 @@ import 'screens/favorite/favorite_screen.dart';
 import 'screens/profile/profile_screen.dart';
 import 'screens/all_products/all_products.dart';
 import 'screens/orders/orders_screen.dart';
+import 'screens/help/help_screen.dart';
 
 
 void main() async {
@@ -58,6 +59,7 @@ class MyApp extends StatelessWidget {
           '/profile': (context) => const ProfileScreen(),
           '/allProducts': (context) => const AllProduct(),
           '/orders': (context) => const OrdersScreen(),
+          '/help': (context) => const HelpScreen(),
 
           '/fruits': (context) => const FruitsScreen(),
           '/vegetables': (context) => const VegetablesScreen(),

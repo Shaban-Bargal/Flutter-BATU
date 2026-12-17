@@ -8,6 +8,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatters.dart';
+import '../../widgets/app_bottom_nav.dart';
 import '../../widgets/state_views.dart';
 
 import '../../data/store_categories.dart';
@@ -118,6 +119,18 @@ class AllProduct extends StatelessWidget {
               AppSpacing.xxl,
             ),
           );
+        },
+      ),
+      bottomNavigationBar: AppBottomNav(
+        currentIndex: 0,
+        onTap: (int index) {
+          if (index == 0) {
+            Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+          }
+          if (index == 1) Navigator.pushNamed(context, '/favorite');
+          if (index == 2) Navigator.pushNamed(context, '/cart');
+          if (index == 3) Navigator.pushNamed(context, '/orders');
+          if (index == 4) Navigator.pushNamed(context, '/profile');
         },
       ),
     );
