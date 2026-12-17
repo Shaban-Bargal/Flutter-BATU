@@ -38,6 +38,7 @@ class _LoginScreenState extends State<LoginScreen>
         "Content-Type": "application/json",
         "Accept": "application/json",
       },
+      extra: <String, dynamic>{'withCredentials': true},
     ),
   );
 

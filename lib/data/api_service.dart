@@ -25,10 +25,6 @@ class ApiService {
   }
 
   Future<List<OrderModel>> getOrders() async {
-    if (!ApiSession.instance.isSignedIn) {
-      throw const NotSignedInException();
-    }
-
     try {
       final Response<dynamic> response = await _dio.get("$_base/order/user");
 

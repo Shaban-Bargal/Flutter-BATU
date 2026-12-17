@@ -35,6 +35,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         "Content-Type": "application/json",
         "Accept": "application/json",
       },
+      extra: <String, dynamic>{'withCredentials': true},
     ),
   );
 
