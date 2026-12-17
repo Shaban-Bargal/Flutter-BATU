@@ -25,22 +25,22 @@ void main() {
     expect(product.offerPrice, 110);
   });
 
-  test('shows one price: the catalogue price', () {
+  test('shows one price: the offer price the store bills', () {
     final ProductModel product = ProductModel.fromJson(payload);
 
-    expect(product.displayPrice, 120);
+    expect(product.displayPrice, 110);
   });
 
-  test('falls back to offerPrice only when there is no price', () {
-    final ProductModel noPrice = ProductModel.fromJson(
-      <String, dynamic>{...payload, 'price': null},
+  test('falls back to the catalogue price when there is no offer', () {
+    final ProductModel noOffer = ProductModel.fromJson(
+      <String, dynamic>{...payload, 'offerPrice': null},
     );
-    final ProductModel zeroPrice = ProductModel.fromJson(
-      <String, dynamic>{...payload, 'price': 0},
+    final ProductModel zeroOffer = ProductModel.fromJson(
+      <String, dynamic>{...payload, 'offerPrice': 0},
     );
 
-    expect(noPrice.displayPrice, 110);
-    expect(zeroPrice.displayPrice, 110);
+    expect(noOffer.displayPrice, 120);
+    expect(zeroOffer.displayPrice, 120);
   });
 
   test('copyWith gives the basket its own instance', () {

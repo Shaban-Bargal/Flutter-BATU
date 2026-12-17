@@ -58,8 +58,8 @@ class ProductModel {
   }
 
   double get displayPrice {
-    if (price != null && price! > 0) return price!;
     if (offerPrice != null && offerPrice! > 0) return offerPrice!;
+    if (price != null && price! > 0) return price!;
     return 0;
   }
 
