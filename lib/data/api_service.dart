@@ -44,7 +44,7 @@ class ApiService {
     }
   }
 
-  Future<String?> firstAddressId() async {
+  Future<Map<String, dynamic>?> savedAddress() async {
     try {
       final Response<dynamic> response = await _dio.get("$_base/address/get");
       final Object? data = response.data;
@@ -52,9 +52,9 @@ class ApiService {
       if (data is Map && data['addresses'] is List) {
         final List<dynamic> addresses = data['addresses'] as List;
         if (addresses.isEmpty) return null;
-        final Object? first = addresses.first;
-        if (first is Map && first['_id'] != null) {
-          return first['_id'].toString();
+        final Object? latest = addresses.last;
+        if (latest is Map && latest['_id'] != null) {
+          return Map<String, dynamic>.from(latest);
         }
       }
       return null;
@@ -73,11 +73,12 @@ class ApiService {
       _rethrow(e);
     }
 
-    final String? id = await firstAddressId();
+    final Map<String, dynamic>? saved = await savedAddress();
+    final Object? id = saved?['_id'];
     if (id == null) {
       throw Exception('We could not save your delivery details.');
     }
-    return id;
+    return id.toString();
   }
 
   Future<OrderModel> placeOrder({

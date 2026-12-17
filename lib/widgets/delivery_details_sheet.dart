@@ -6,18 +6,23 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 
-Future<Map<String, dynamic>?> showDeliveryDetailsSheet(BuildContext context) {
+Future<Map<String, dynamic>?> showDeliveryDetailsSheet(
+  BuildContext context, {
+  Map<String, dynamic>? initial,
+}) {
   return showModalBottomSheet<Map<String, dynamic>>(
     context: context,
     isScrollControlled: true,
     backgroundColor: AppColors.background,
     shape: const RoundedRectangleBorder(borderRadius: AppRadius.brXl),
-    builder: (BuildContext context) => const DeliveryDetailsSheet(),
+    builder: (BuildContext context) => DeliveryDetailsSheet(initial: initial),
   );
 }
 
 class DeliveryDetailsSheet extends StatefulWidget {
-  const DeliveryDetailsSheet({super.key});
+  const DeliveryDetailsSheet({super.key, this.initial});
+
+  final Map<String, dynamic>? initial;
 
   @override
   State<DeliveryDetailsSheet> createState() => _DeliveryDetailsSheetState();
@@ -45,19 +50,34 @@ class _DeliveryDetailsSheetState extends State<DeliveryDetailsSheet> {
         .where((String part) => part.isNotEmpty)
         .toList();
 
+    final Map<String, dynamic>? saved = widget.initial;
+
     _firstName = TextEditingController(
-      text: name.isEmpty ? '' : name.first,
+      text: _value(saved, 'firstName') ??
+          (name.isEmpty ? '' : name.first),
     );
     _lastName = TextEditingController(
-      text: name.length > 1 ? name.sublist(1).join(' ') : '',
+      text: _value(saved, 'lastName') ??
+          (name.length > 1 ? name.sublist(1).join(' ') : ''),
     );
-    _email = TextEditingController(text: ApiSession.instance.userEmail ?? '');
-    _phone = TextEditingController();
-    _street = TextEditingController();
-    _city = TextEditingController();
-    _state = TextEditingController();
-    _zipcode = TextEditingController();
-    _country = TextEditingController(text: 'Egypt');
+    _email = TextEditingController(
+      text: _value(saved, 'email') ?? ApiSession.instance.userEmail ?? '',
+    );
+    _phone = TextEditingController(text: _value(saved, 'phone') ?? '');
+    _street = TextEditingController(text: _value(saved, 'street') ?? '');
+    _city = TextEditingController(text: _value(saved, 'city') ?? '');
+    _state = TextEditingController(text: _value(saved, 'state') ?? '');
+    _zipcode = TextEditingController(text: _value(saved, 'zipcode') ?? '');
+    _country = TextEditingController(
+      text: _value(saved, 'country') ?? 'Egypt',
+    );
+  }
+
+  String? _value(Map<String, dynamic>? source, String key) {
+    final Object? value = source?[key];
+    if (value == null) return null;
+    final String text = value.toString().trim();
+    return text.isEmpty ? null : text;
   }
 
   @override
@@ -120,7 +140,7 @@ class _DeliveryDetailsSheetState extends State<DeliveryDetailsSheet> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Where should we send this order?',
+                  'Check your delivery details before we place the order.',
                   style: context.type.bodySmall,
                 ),
                 const SizedBox(height: AppSpacing.md),

@@ -45,19 +45,22 @@ class _CartScreenState extends State<CartScreen> {
     final ApiService api = ApiService();
 
     try {
-      String? addressId = await api.firstAddressId();
+      final Map<String, dynamic>? saved = await api.savedAddress();
       if (!mounted) return;
 
-      if (addressId == null) {
-        final Map<String, dynamic>? details = await showDeliveryDetailsSheet(
-          context,
-        );
-        if (details == null) {
-          if (mounted) setState(() => _placing = false);
-          return;
-        }
-        addressId = await api.addAddress(details);
+      final Map<String, dynamic>? details = await showDeliveryDetailsSheet(
+        context,
+        initial: saved,
+      );
+      if (details == null) {
+        if (mounted) setState(() => _placing = false);
+        return;
       }
+
+      final Object? savedId = saved?['_id'];
+      final String addressId = savedId != null && _unchanged(saved!, details)
+          ? savedId.toString()
+          : await api.addAddress(details);
 
       final OrderModel order = await api.placeOrder(
         items: cubit.cartItems,
@@ -90,6 +93,15 @@ class _CartScreenState extends State<CartScreen> {
     } finally {
       if (mounted) setState(() => _placing = false);
     }
+  }
+
+  bool _unchanged(Map<String, dynamic> saved, Map<String, dynamic> details) {
+    for (final String key in details.keys) {
+      final String before = (saved[key] ?? '').toString().trim();
+      final String after = (details[key] ?? '').toString().trim();
+      if (before != after) return false;
+    }
+    return true;
   }
 
   @override
