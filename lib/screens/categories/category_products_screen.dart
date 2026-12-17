@@ -12,12 +12,6 @@ import '../../widgets/product_card.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/state_views.dart';
 
-/// One implementation for the five category screens.
-///
-/// The five original files were near-identical copies that drifted apart; each
-/// one now passes its label, API category key and banner image here, so the
-/// behaviour (category filter, in-screen search, count pill, empty and error
-/// states) is defined once and stays identical across all five.
 class CategoryProductsScreen extends StatefulWidget {
   const CategoryProductsScreen({
     super.key,
@@ -31,7 +25,6 @@ class CategoryProductsScreen extends StatefulWidget {
 
   final String title;
 
-  /// Value matched against `product.category` (case-insensitive).
   final String category;
   final String tagline;
   final String searchHint;
@@ -295,10 +288,6 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
     );
   }
 
-  /// Banner photograph: the first catalogue photo of this category, so the
-  /// banner is always one of the owner's own product images and never a
-  /// bundled stock photo. Falls back to the brand gradient when the category
-  /// has no products with a photo.
   String _bannerSource(List<ProductModel> products) {
     for (final ProductModel product in _filter(products)) {
       final String image = product.image ?? '';

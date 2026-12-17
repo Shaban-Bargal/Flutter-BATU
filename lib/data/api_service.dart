@@ -24,9 +24,6 @@ class ApiService {
     }
   }
 
-  /// The signed-in shopper's orders. Requires a session: the endpoint is
-  /// guarded by the `token` cookie, so this throws [NotSignedInException] when
-  /// there is no cookie to send.
   Future<List<OrderModel>> getOrders() async {
     if (!ApiSession.instance.isSignedIn) {
       throw const NotSignedInException();

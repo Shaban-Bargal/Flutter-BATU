@@ -1,4 +1,4 @@
-import 'package:flutter_bloc/flutter_bloc.dart'; // حلت مشكلة Cubit و emit
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/product_model.dart';
 
 part 'cart_state.dart';
@@ -10,9 +10,6 @@ class CartCubit extends Cubit<CartState> {
 
   List<ProductModel> get cartItems => _cartItems;
 
-  /// Adds a copy of the catalogue product, never the catalogue instance
-  /// itself: changing a quantity in the basket must not change the product in
-  /// the home grid, a category screen or the search results.
   void addToCart(ProductModel product) {
     final int index = _cartItems.indexWhere((item) => item.id == product.id);
 

@@ -42,7 +42,6 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Grocery App',
-        // Ocean palette, Material 3. One theme, light only.
         theme: AppTheme.light,
         themeMode: ThemeMode.light,
 

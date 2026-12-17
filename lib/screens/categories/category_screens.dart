@@ -11,9 +11,6 @@ import 'grains_screen.dart';
 import 'instant_screen.dart';
 import 'vegetables_screen.dart';
 
-/// The screen that belongs to a catalogue category. Every category the web
-/// store lists has its own screen; anything new the API returns falls back to
-/// the shared category screen, so a new category never dead-ends.
 Widget categoryScreen(StoreCategory category, List<ProductModel> items) {
   switch (category.path.toLowerCase()) {
     case 'fruits':

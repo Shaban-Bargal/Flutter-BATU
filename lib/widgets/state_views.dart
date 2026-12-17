@@ -4,14 +4,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 
-/// Tone of a status view. Keeps the empty / error / info variants visually
-/// related instead of each screen inventing its own.
 enum AppStateTone { neutral, accent, danger }
 
-/// The card used for empty results, failed loads and "nothing here yet".
-///
-/// Replaces the old mix of raw `Text(...)` and one-off glass containers so the
-/// app never shows an unstyled error string.
 class AppStateView extends StatelessWidget {
   const AppStateView({
     super.key,
@@ -99,8 +93,6 @@ class AppStateView extends StatelessWidget {
   }
 }
 
-/// Pulsing placeholder grid shown while products load, so the first paint is
-/// never an empty screen with a spinner in the middle of it.
 class AppSkeletonGrid extends StatefulWidget {
   const AppSkeletonGrid({
     super.key,

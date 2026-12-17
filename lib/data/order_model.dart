@@ -1,4 +1,3 @@
-/// One order as `GET /api/order/user` returns it.
 class OrderModel {
   OrderModel.fromJson(Map<String, dynamic> json)
     : id = json['_id']?.toString(),

@@ -5,10 +5,6 @@ import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 
-/// Semantic colours Material 3's [ColorScheme] has no slot for.
-///
-/// Reached through [AppThemeX.semantic] so screens never hard-code a status
-/// colour of their own.
 @immutable
 class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   const AppSemanticColors({
@@ -112,16 +108,12 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
 }
 
 extension AppThemeX on BuildContext {
-  /// Status colours (success / warning / danger / heart).
   AppSemanticColors get semantic =>
       Theme.of(this).extension<AppSemanticColors>() ?? AppSemanticColors.light;
 
-  /// Shorthand for the design tokens screens use most.
   TextTheme get type => Theme.of(this).textTheme;
 }
 
-/// The single Material 3 theme for the app. Built from the Ocean palette, so
-/// every Material widget inherits the same colours, radii and weights.
 abstract final class AppTheme {
   static const ColorScheme colorScheme = ColorScheme(
     brightness: Brightness.light,

@@ -3,11 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
-/// The app's single bottom navigation bar.
-///
-/// Every screen keeps its own `onTap` routing (they differ: home pushes, cart
-/// replaces, profile sends index 0 to the catalogue), so this widget only owns
-/// the look.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -19,8 +14,6 @@ class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  /// Home floats the bar over the content with a soft shadow; the inner screens
-  /// dock it to the bottom edge with a hairline border.
   final bool floating;
 
   @override

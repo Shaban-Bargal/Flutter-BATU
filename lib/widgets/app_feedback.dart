@@ -4,12 +4,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 
-/// The four tones a confirmation can carry.
 enum AppSnackTone { neutral, success, error, info }
 
-/// One snackbar style for the whole app: dark ink pill, coloured icon, no
-/// layout shift. Replaces the ad-hoc `SnackBar(...)` calls scattered through
-/// the old screens.
 void showAppSnack(
   BuildContext context,
   String message, {

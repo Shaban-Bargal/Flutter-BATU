@@ -5,12 +5,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
-/// Add-to-cart control shared by the product grid, the favourites list and the
-/// cart screen.
-///
-/// Two shapes: `compact` is the round button that sits in a product card, the
-/// default is the full-width pill. Both animate: a quick squash on tap and an
-/// icon swap from cart-plus to check once the product is in the basket.
 class AddToCartButton extends StatefulWidget {
   const AddToCartButton({
     super.key,
@@ -28,7 +22,6 @@ class AddToCartButton extends StatefulWidget {
   final String? label;
   final bool iconOnly;
 
-  /// Overrides the add/check glyph, for uses like the checkout button.
   final IconData? icon;
 
   @override

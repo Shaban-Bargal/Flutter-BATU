@@ -3,13 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
-/// Product photography with one rule: the photograph is whatever the product
-/// database returned for this item. Nothing is bundled, seeded or borrowed from
-/// outside, so a source that is not a network URL is shown as "no photo" rather
-/// than as a stock image.
-///
-/// Handles the three states that matter: fade-in on first frame, a soft
-/// placeholder while loading, and a calm fallback when the image fails.
 class ProductImage extends StatelessWidget {
   const ProductImage({
     super.key,

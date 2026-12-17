@@ -280,9 +280,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Filter chips mirror the web store: the same labels, in the same order,
-  /// scoped to the categories the catalogue actually has. The chip filters on
-  /// the API category value, so a label change never breaks the filter.
   Widget _buildFilterChips() {
     return BlocBuilder<ProductCubit, ProductState>(
       builder: (BuildContext context, ProductState state) {
@@ -448,9 +445,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Category rail mirroring the web store: the same seven categories, in the
-  /// same order, with the same labels. Each tile shows that category's own
-  /// first product photo, so the rail is always real catalogue imagery.
   Widget _buildCategories(BuildContext context) {
     return BlocBuilder<ProductCubit, ProductState>(
       builder: (BuildContext context, ProductState state) {
@@ -664,8 +658,6 @@ class _FilterChip extends StatelessWidget {
   }
 }
 
-/// Two soft teal washes behind the scroll content so the page has depth
-/// without any heavy glass effects.
 class _AmbientWash extends StatelessWidget {
   const _AmbientWash();
 

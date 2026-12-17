@@ -2,15 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Type scale.
-///
-/// Tight tracking on the big sizes and heavy weights on the small ones give the
-/// app a confident, editorial feel without shipping a custom font. If a brand
-/// font is added later, set `fontFamily` once in [AppTheme] and every style
-/// below inherits it.
 abstract final class AppTypography {
   static const TextTheme textTheme = TextTheme(
-    // Hero numbers and screen-defining lines.
     displayLarge: TextStyle(
       fontSize: 34,
       height: 1.12,
@@ -32,7 +25,6 @@ abstract final class AppTypography {
       letterSpacing: -0.6,
       color: AppColors.textPrimary,
     ),
-    // Section and card headlines.
     headlineLarge: TextStyle(
       fontSize: 22,
       height: 1.24,
@@ -54,7 +46,6 @@ abstract final class AppTypography {
       letterSpacing: -0.2,
       color: AppColors.textPrimary,
     ),
-    // Rows, tiles, list items.
     titleLarge: TextStyle(
       fontSize: 16,
       height: 1.3,
@@ -74,7 +65,6 @@ abstract final class AppTypography {
       fontWeight: FontWeight.w600,
       color: AppColors.textPrimary,
     ),
-    // Reading text.
     bodyLarge: TextStyle(
       fontSize: 15,
       height: 1.45,
@@ -93,7 +83,6 @@ abstract final class AppTypography {
       fontWeight: FontWeight.w500,
       color: AppColors.textSecondary,
     ),
-    // Buttons, chips, pills.
     labelLarge: TextStyle(
       fontSize: 14,
       height: 1.2,
@@ -117,7 +106,6 @@ abstract final class AppTypography {
     ),
   );
 
-  /// Small caps eyebrow used above headlines ("FRESH TODAY").
   static const TextStyle eyebrow = TextStyle(
     fontSize: 10.5,
     fontWeight: FontWeight.w800,
@@ -125,7 +113,6 @@ abstract final class AppTypography {
     color: AppColors.accent,
   );
 
-  /// Price numerals: tabular-feeling and heavy so totals line up.
   static const TextStyle price = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w800,

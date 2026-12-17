@@ -5,11 +5,6 @@ import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import 'product_image.dart';
 
-/// Circular category tile: photo in a white ring, label underneath.
-///
-/// The constructor is unchanged from the original widget
-/// (`image`, `title`, `targetScreen`) so any screen that already used it keeps
-/// working; only the presentation changed.
 class CategoryItem extends StatelessWidget {
   const CategoryItem({
     super.key,

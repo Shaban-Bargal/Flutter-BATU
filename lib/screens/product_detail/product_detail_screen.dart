@@ -14,9 +14,6 @@ import '../../widgets/app_feedback.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/product_image.dart';
 
-/// Full page for one product. The catalogue already carries every field the
-/// backend returns for it, so the page renders that product directly and lists
-/// the rest of its category underneath from the same catalogue.
 class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({super.key, required this.product});
 

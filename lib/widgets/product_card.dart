@@ -13,11 +13,6 @@ import 'app_feedback.dart';
 import 'product_image.dart';
 import '../screens/product_detail/product_detail_screen.dart';
 
-/// Image-forward product tile used by home, all products, the category screens
-/// and the "more from this category" grid.
-///
-/// Same contract as before: it reads [FavoriteCubit] and [CartCubit] itself, so
-/// any grid can drop it in without wiring anything up.
 class ProductCard extends StatelessWidget {
   const ProductCard({super.key, required this.product});
 
@@ -204,7 +199,6 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-/// Heart with a springy press: the icon pops and the colour swaps.
 class _FavouriteHeart extends StatefulWidget {
   const _FavouriteHeart({required this.isFavourite, required this.onTap});
 

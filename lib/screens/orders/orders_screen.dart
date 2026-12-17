@@ -10,11 +10,6 @@ import '../../widgets/app_bottom_nav.dart';
 import '../../widgets/product_image.dart';
 import '../../widgets/state_views.dart';
 
-/// The shopper's orders, straight from `GET /api/order/user`.
-///
-/// The endpoint is guarded by the `token` cookie the store sets at sign-in, so
-/// the screen has three honest states besides the list: not signed in, no
-/// orders yet, and the request failed. Nothing here is mocked.
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
 

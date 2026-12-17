@@ -80,8 +80,6 @@ class _LoginScreenState extends State<LoginScreen>
       debugPrint("✅ User Data: ${response.data}");
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        // Keep the session: the store's orders endpoint is guarded by the
-        // cookie this response sets.
         ApiSession.instance.capture(response);
         if (mounted) {
           _showSnackBar(
@@ -458,8 +456,6 @@ class _LoginScreenState extends State<LoginScreen>
   }
 }
 
-/// Concentric ripples in the top-right corner: the "ocean" motif, drawn once
-/// and ignored by hit testing.
 class _RipplePainter extends CustomPainter {
   const _RipplePainter();
 

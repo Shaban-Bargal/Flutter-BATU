@@ -13,8 +13,6 @@ import '../../widgets/state_views.dart';
 import '../../data/store_categories.dart';
 import '../categories/category_screens.dart';
 
-/// Catalogue of every category the API returns. Tapping one opens the same
-/// category grid the bottom navigation reaches, scoped to that category.
 class AllProduct extends StatelessWidget {
   const AllProduct({super.key});
 
@@ -84,7 +82,6 @@ class AllProduct extends StatelessWidget {
                 return _CategoryTile(
                   name: category.label,
                   count: items.length,
-                  // Tile art is the category's own first catalogue photo.
                   image: items.isEmpty ? '' : (items.first.image ?? ''),
                   icon: categoryIcons[category.path] ?? Icons.category_rounded,
                   onTap: () {

@@ -1,11 +1,5 @@
 import 'package:dio/dio.dart';
 
-/// The signed-in session for the store API.
-///
-/// The backend authenticates with an httpOnly JWT cookie (`token`) that it
-/// sets on /api/user/login and /api/user/register. A Flutter client has to
-/// carry that cookie itself, so the session keeps the token from the
-/// `set-cookie` header and replays it on every later request.
 class ApiSession {
   ApiSession._();
 
@@ -19,8 +13,6 @@ class ApiSession {
 
   String? get cookieHeader => _cookie;
 
-  /// Reads the token out of a login or register response and remembers who
-  /// signed in.
   void capture(Response<dynamic> response) {
     final Object? raw = response.headers.map['set-cookie'];
     if (raw is List) {
@@ -45,8 +37,6 @@ class ApiSession {
   }
 }
 
-/// One Dio setup for the whole app: JSON in, JSON out, and the session cookie
-/// attached when there is one.
 Dio buildDio() {
   final Dio dio = Dio(
     BaseOptions(

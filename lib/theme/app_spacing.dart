@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Layout rhythm. One scale for gaps, one for corner radii, one for elevation.
 abstract final class AppSpacing {
   static const double xxs = 4;
   static const double xs = 8;
@@ -13,10 +12,8 @@ abstract final class AppSpacing {
   static const double xxl = 32;
   static const double xxxl = 44;
 
-  /// Standard page gutter. Wide enough to feel generous on a 390pt phone.
   static const EdgeInsets page = EdgeInsets.fromLTRB(lg, sm, lg, xl);
 
-  /// Page gutter for scroll views that sit under a floating bottom bar.
   static const EdgeInsets pageWithNav = EdgeInsets.fromLTRB(lg, sm, lg, 120);
 }
 
@@ -39,7 +36,6 @@ abstract final class AppRadius {
 }
 
 abstract final class AppShadows {
-  /// Resting card. Barely there, just enough to lift the white off the tint.
   static List<BoxShadow> get card => <BoxShadow>[
     BoxShadow(
       color: AppColors.shadow(0.05),
@@ -53,7 +49,6 @@ abstract final class AppShadows {
     ),
   ];
 
-  /// Hovered / emphasised card.
   static List<BoxShadow> get lifted => <BoxShadow>[
     BoxShadow(
       color: AppColors.shadow(0.10),
@@ -62,7 +57,6 @@ abstract final class AppShadows {
     ),
   ];
 
-  /// Teal glow under primary actions and the hero panel.
   static List<BoxShadow> get accentGlow => <BoxShadow>[
     BoxShadow(
       color: AppColors.accent.withValues(alpha: 0.28),
@@ -71,7 +65,6 @@ abstract final class AppShadows {
     ),
   ];
 
-  /// Floating bottom bar.
   static List<BoxShadow> get bar => <BoxShadow>[
     BoxShadow(
       color: AppColors.shadow(0.08),

@@ -1,4 +1,3 @@
-/// One catalogue product, exactly as the backend returns it.
 class ProductModel {
   String? id;
   String? title;
@@ -10,8 +9,6 @@ class ProductModel {
   int? quantity;
   DateTime? createdAt;
 
-  /// The description exactly as the API sends it: a list of short selling
-  /// points, one per line.
   List<String> descriptionLines = const <String>[];
 
   ProductModel({
@@ -60,17 +57,12 @@ class ProductModel {
     quantity = 1;
   }
 
-  /// The one price the app shows, everywhere. The catalogue's [price] is the
-  /// price; [offerPrice] is only a fallback for a product that carries no
-  /// price at all, so a card never renders blank.
   double get displayPrice {
     if (price != null && price! > 0) return price!;
     if (offerPrice != null && offerPrice! > 0) return offerPrice!;
     return 0;
   }
 
-  /// Basket lines are copies. Changing a quantity must never reach back into
-  /// the catalogue instance held by the product list.
   ProductModel copyWith({int? quantity}) => ProductModel(
         id: id,
         title: title,
