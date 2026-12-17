@@ -97,6 +97,7 @@ class ApiService {
               )
               .toList(),
           'address': addressId,
+          'paymentType': 'COD',
         },
       );
 

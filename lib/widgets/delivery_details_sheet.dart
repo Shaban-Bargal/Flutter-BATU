@@ -86,7 +86,7 @@ class _DeliveryDetailsSheetState extends State<DeliveryDetailsSheet> {
       'street': _street.text.trim(),
       'city': _city.text.trim(),
       'state': _state.text.trim(),
-      'zipcode': int.tryParse(_zipcode.text.trim()) ?? 0,
+      'zipcode': _zipcode.text.trim(),
       'country': _country.text.trim(),
     });
   }
@@ -126,9 +126,9 @@ class _DeliveryDetailsSheetState extends State<DeliveryDetailsSheet> {
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: <Widget>[
-                    Expanded(child: _field(_firstName, 'First name')),
+                    Expanded(child: _field(_firstName, 'First Name')),
                     const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: _field(_lastName, 'Last name')),
+                    Expanded(child: _field(_lastName, 'Last Name')),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -139,20 +139,13 @@ class _DeliveryDetailsSheetState extends State<DeliveryDetailsSheet> {
                   validator: _emailValidator,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                _field(
-                  _phone,
-                  'Phone number',
-                  keyboardType: TextInputType.phone,
-                  validator: _phoneValidator,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _field(_street, 'Street and building'),
+                _field(_street, 'Street'),
                 const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: <Widget>[
                     Expanded(child: _field(_city, 'City')),
                     const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: _field(_state, 'Governorate')),
+                    Expanded(child: _field(_state, 'State')),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -161,7 +154,7 @@ class _DeliveryDetailsSheetState extends State<DeliveryDetailsSheet> {
                     Expanded(
                       child: _field(
                         _zipcode,
-                        'Postal code',
+                        'Zip Code',
                         keyboardType: TextInputType.number,
                         inputFormatters: <TextInputFormatter>[
                           FilteringTextInputFormatter.digitsOnly,
@@ -171,6 +164,13 @@ class _DeliveryDetailsSheetState extends State<DeliveryDetailsSheet> {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(child: _field(_country, 'Country')),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _field(
+                  _phone,
+                  'Phone',
+                  keyboardType: TextInputType.phone,
+                  validator: _phoneValidator,
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 SizedBox(
